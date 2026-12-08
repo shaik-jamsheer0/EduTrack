@@ -1,0 +1,323 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CampusConnect - Student Portal</title>
+<style>
+:root{--blue:#315efb;--dark:#17243a;--bg:#f3f6fb;--muted:#738098;--line:#e6eaf1;--green:#14966b}
+*{box-sizing:border-box}
+body{margin:0;font-family:Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--dark)}
+.layout{display:flex;min-height:100vh}
+.sidebar{width:235px;background:#111e36;color:white;padding:23px 15px;flex-shrink:0}
+.logo{font-size:23px;font-weight:800;padding:5px 10px 27px}
+.logo span{color:#80a3ff}
+.nav button{width:100%;padding:12px;border:0;background:transparent;color:#c4cde0;text-align:left;border-radius:8px;margin:3px 0;cursor:pointer;font-size:14px}
+.nav button.active,.nav button:hover{background:#293958;color:white}
+.nav button span{display:inline-block;width:28px}
+.main{flex:1;min-width:0}
+.top{height:68px;background:white;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 28px}
+.top small{color:var(--muted)}
+.avatar{background:#eaf0ff;color:var(--blue);border-radius:50%;width:36px;height:36px;display:grid;place-items:center;font-weight:bold}
+.content{padding:27px;max-width:1450px;margin:auto}
+.page{display:none}.page.active{display:block}
+.heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:22px}
+h1{font-size:25px;margin:0 0 5px}
+.heading p{color:var(--muted);margin:0}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin-bottom:20px}
+.card,.panel{background:white;border:1px solid var(--line);border-radius:12px;padding:18px;box-shadow:0 5px 20px #15294a08}
+.card small{color:var(--muted)}
+.card strong{display:block;font-size:29px;margin-top:8px}
+.panel{margin-bottom:18px}
+.panel h2{font-size:16px;margin:0 0 15px}
+.grid{display:grid;grid-template-columns:1.2fr .8fr;gap:17px}
+button,.btn{cursor:pointer}
+.primary{background:var(--blue);color:white;border:0;border-radius:8px;padding:10px 15px;font-weight:600}
+.secondary{background:white;border:1px solid var(--line);border-radius:8px;padding:9px 13px}
+input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;font:inherit;margin:5px 0 12px;background:white}
+textarea{min-height:85px}
+label{font-size:12px;color:var(--muted);font-weight:600}
+table{width:100%;border-collapse:collapse;min-width:520px}
+th,td{text-align:left;padding:11px 9px;border-bottom:1px solid var(--line);font-size:13px}
+th{color:var(--muted);background:#f8faff;font-size:11px;text-transform:uppercase}
+.tablewrap{overflow:auto}
+.pill{background:#e8f7ef;color:#13835b;padding:4px 8px;border-radius:20px;font-size:11px}
+.pill.pending{background:#fff3df;color:#a66b0b}
+.pill.done{background:#eaf0ff;color:#315efb}
+.formrow{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.actions{display:flex;gap:7px;flex-wrap:wrap}
+.small{padding:5px 8px;border:1px solid var(--line);background:white;border-radius:6px}
+.notice{border-left:4px solid var(--blue);background:#f6f8ff;padding:13px;margin:10px 0;border-radius:5px}
+.empty{text-align:center;color:var(--muted);padding:25px}
+.result{font-size:25px;font-weight:bold;color:var(--blue);margin-top:10px}
+.toast{position:fixed;bottom:20px;right:20px;background:#17243a;color:white;padding:12px 18px;border-radius:8px;display:none}
+@media(max-width:850px){.stats{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}}
+@media(max-width:600px){
+ .layout{display:block}.sidebar{width:100%;padding:12px}
+ .logo{padding:3px 7px 10px}
+ .nav{display:flex;overflow-x:auto;gap:4px}
+ .nav button{white-space:nowrap;width:auto;padding:9px}
+ .top{height:55px;padding:0 14px}
+ .content{padding:16px 12px}
+ .heading{align-items:flex-start;flex-direction:column}
+ .stats{gap:8px}.card{padding:12px}.card strong{font-size:24px}
+ .formrow{grid-template-columns:1fr}
+}
+@media print{
+ .sidebar,.top,.no-print{display:none!important}
+ .main{width:100%}.content{padding:0}
+ .page{display:none!important}.page.active{display:block!important}
+ body{background:white}
+}
+</style>
+</head>
+<body>
+<div class="layout">
+<aside class="sidebar">
+ <div class="logo">Campus<span>Connect</span></div>
+ <nav class="nav">
+  <button class="active" onclick="showPage('dashboard',this)"><span>▦</span>Dashboard</button>
+  <button onclick="showPage('timetable',this)"><span>▤</span>Timetable</button>
+  <button onclick="showPage('assignments',this)"><span>✓</span>Assignments</button>
+  <button onclick="showPage('attendance',this)"><span>◷</span>Attendance</button>
+  <button onclick="showPage('notes',this)"><span>▧</span>Notes</button>
+  <button onclick="showPage('events',this)"><span>◈</span>Events</button>
+  <button onclick="showPage('notices',this)"><span>▣</span>Notice Board</button>
+  <button onclick="showPage('reports',this)"><span>▥</span>Reports</button>
+ </nav>
+</aside>
+<main class="main">
+<header class="top">
+ <div><b id="topTitle">Dashboard</b><br><small>Student Utility Portal</small></div>
+ <div class="avatar">S</div>
+</header>
+<div class="content">
+
+<section id="dashboard" class="page active">
+ <div class="heading">
+  <div><h1>Welcome to CampusConnect</h1><p>Your college activities, organized in one place.</p></div>
+  <button class="primary no-print" onclick="showPage('assignments')">＋ Add Assignment</button>
+ </div>
+ <div class="stats">
+  <div class="card"><small>Total Assignments</small><strong id="dAssignments">0</strong></div>
+  <div class="card"><small>Pending Tasks</small><strong id="dPending">0</strong></div>
+  <div class="card"><small>Timetable Entries</small><strong id="dClasses">0</strong></div>
+  <div class="card"><small>Saved Notes</small><strong id="dNotes">0</strong></div>
+ </div>
+ <div class="grid">
+  <div class="panel"><h2>Upcoming Assignments</h2><div id="upcoming"></div></div>
+  <div class="panel"><h2>Latest Notices</h2><div id="latestNotices"></div></div>
+ </div>
+ <div class="panel"><h2>Quick Access</h2>
+  <div class="actions no-print">
+   <button class="secondary" onclick="showPage('timetable')">View Timetable</button>
+   <button class="secondary" onclick="showPage('attendance')">Calculate Attendance</button>
+   <button class="secondary" onclick="showPage('notes')">Open Notes</button>
+   <button class="secondary" onclick="showPage('events')">College Events</button>
+  </div>
+ </div>
+</section>
+
+<section id="timetable" class="page">
+ <div class="heading"><div><h1>Timetable Manager</h1><p>Manage your weekly class schedule.</p></div><button class="primary no-print" onclick="addTimetable()">＋ Add Class</button></div>
+ <div class="panel"><div class="tablewrap"><table><thead><tr><th>Day</th><th>Subject</th><th>Time</th><th>Room</th><th>Action</th></tr></thead><tbody id="timetableRows"></tbody></table></div></div>
+</section>
+
+<section id="assignments" class="page">
+ <div class="heading"><div><h1>Assignment Tracker</h1><p>Keep track of your academic tasks.</p></div></div>
+ <div class="panel no-print">
+  <h2>Add Assignment</h2>
+  <div class="formrow">
+   <div><label>Subject / Title</label><input id="aTitle" placeholder="e.g. Java Programming"></div>
+   <div><label>Due Date</label><input type="date" id="aDate"></div>
+  </div>
+  <label>Description</label><textarea id="aDesc" placeholder="Assignment details..."></textarea>
+  <button class="primary" onclick="addAssignment()">Save Assignment</button>
+ </div>
+ <div class="panel"><div class="tablewrap"><table><thead><tr><th>Assignment</th><th>Due Date</th><th>Description</th><th>Status</th><th>Action</th></tr></thead><tbody id="assignmentRows"></tbody></table></div></div>
+</section>
+
+<section id="attendance" class="page">
+ <div class="heading"><div><h1>Attendance Calculator</h1><p>Calculate attendance percentage for a subject.</p></div></div>
+ <div class="panel">
+  <div class="formrow">
+   <div><label>Subject Name</label><input id="attSubject" placeholder="Subject name"></div>
+   <div><label>Total Classes Held</label><input type="number" id="attTotal" min="0" placeholder="e.g. 40"></div>
+   <div><label>Classes Attended</label><input type="number" id="attPresent" min="0" placeholder="e.g. 35"></div>
+  </div>
+  <button class="primary" onclick="calculateAttendance()">Calculate</button>
+  <div id="attResult"></div>
+ </div>
+ <div class="panel"><h2>Attendance Guide</h2><p>Enter the total classes held and the number of classes attended. This calculator shows your current percentage. Check your college's official attendance rules separately.</p></div>
+</section>
+
+<section id="notes" class="page">
+ <div class="heading"><div><h1>Notes Manager</h1><p>Save useful study notes in your browser.</p></div></div>
+ <div class="panel no-print">
+  <h2>Create Note</h2>
+  <label>Note Title</label><input id="nTitle" placeholder="Enter title">
+  <label>Note Content</label><textarea id="nContent" placeholder="Write your notes here..."></textarea>
+  <button class="primary" onclick="addNote()">Save Note</button>
+ </div>
+ <div id="notesList" class="grid"></div>
+</section>
+
+<section id="events" class="page">
+ <div class="heading"><div><h1>College Events</h1><p>Keep track of important dates and activities.</p></div></div>
+ <div class="panel no-print">
+  <h2>Add Event</h2>
+  <div class="formrow">
+   <div><label>Event Name</label><input id="eName" placeholder="Tech Fest"></div>
+   <div><label>Event Date</label><input type="date" id="eDate"></div>
+  </div>
+  <label>Details</label><textarea id="eDetails" placeholder="Event information..."></textarea>
+  <button class="primary" onclick="addEvent()">Save Event</button>
+ </div>
+ <div id="eventsList" class="grid"></div>
+</section>
+
+<section id="notices" class="page">
+ <div class="heading"><div><h1>Notice Board</h1><p>Important college announcements.</p></div></div>
+ <div class="panel no-print">
+  <h2>Post a Notice</h2>
+  <label>Notice Title</label><input id="noticeTitle" placeholder="Enter notice title">
+  <label>Notice Details</label><textarea id="noticeText" placeholder="Write announcement..."></textarea>
+  <button class="primary" onclick="addNotice()">Publish Notice</button>
+ </div>
+ <div id="noticeList"></div>
+</section>
+
+<section id="reports" class="page">
+ <div class="heading"><div><h1>Reports</h1><p>Export your student portal data.</p></div></div>
+ <div class="panel">
+  <h2>Download Reports</h2>
+  <p>Download assignment records as CSV or print the current page.</p>
+  <div class="actions no-print">
+   <button class="primary" onclick="downloadCSV()">Download Assignments CSV</button>
+   <button class="secondary" onclick="window.print()">Print / Save as PDF</button>
+  </div>
+ </div>
+ <div class="panel">
+  <h2>Data Storage</h2>
+  <p>Your information is saved in this browser using local storage. It does not automatically sync to another computer or browser.</p>
+  <button class="secondary no-print" onclick="backupData()">Export Full Backup (JSON)</button>
+  <button class="secondary no-print" onclick="document.getElementById('restoreFile').click()">Import Backup (JSON)</button>
+  <input type="file" id="restoreFile" accept=".json" style="display:none" onchange="restoreData(event)">
+  <button class="secondary no-print" onclick="resetData()">Reset All Data</button>
+ </div>
+</section>
+
+</div>
+</main>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const KEY="campusconnect_data_v1";
+let data=JSON.parse(localStorage.getItem(KEY)||"null")||{
+ timetable:[
+  {day:"Monday",subject:"Java Programming",time:"09:30 - 10:30",room:"Lab 1"},
+  {day:"Tuesday",subject:"Database Management",time:"10:30 - 11:30",room:"Room 204"},
+  {day:"Wednesday",subject:"Computer Networks",time:"11:30 - 12:30",room:"Room 105"}
+ ],
+ assignments:[],
+ notes:[],
+ events:[],
+ notices:[
+  {title:"Welcome to CampusConnect",text:"Use this portal to organize your academic activities.",date:new Date().toLocaleDateString()}
+ ]
+};
+function save(){localStorage.setItem(KEY,JSON.stringify(data));renderAll()}
+function toast(msg){let t=document.getElementById("toast");t.textContent=msg;t.style.display="block";setTimeout(()=>t.style.display="none",2200)}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function showPage(id,btn){
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ document.getElementById(id).classList.add("active");
+ document.querySelectorAll(".nav button").forEach(b=>b.classList.remove("active"));
+ if(btn)btn.classList.add("active");
+ else document.querySelectorAll(".nav button").forEach(b=>{if(b.getAttribute("onclick").includes("'"+id+"'"))b.classList.add("active")});
+ document.getElementById("topTitle").textContent=({dashboard:"Dashboard",timetable:"Timetable",assignments:"Assignments",attendance:"Attendance Calculator",notes:"Notes Manager",events:"College Events",notices:"Notice Board",reports:"Reports"})[id];
+ renderAll();
+}
+function renderAll(){
+ dAssignments.textContent=data.assignments.length;
+ dPending.textContent=data.assignments.filter(x=>!x.done).length;
+ dClasses.textContent=data.timetable.length;
+ dNotes.textContent=data.notes.length;
+ document.getElementById("upcoming").innerHTML=data.assignments.filter(x=>!x.done).slice(0,5).map(x=>`<div class="notice"><b>${esc(x.title)}</b><br><small>Due: ${esc(x.date||"Not set")}</small></div>`).join("")||'<div class="empty">No pending assignments.</div>';
+ document.getElementById("latestNotices").innerHTML=data.notices.slice(-4).reverse().map(x=>`<div class="notice"><b>${esc(x.title)}</b><br>${esc(x.text)}<br><small>${esc(x.date)}</small></div>`).join("")||'<div class="empty">No notices.</div>';
+ renderTimetable();renderAssignments();renderNotes();renderEvents();renderNotices();
+}
+function addTimetable(){
+ let day=prompt("Day (Monday to Saturday):");if(!day)return;
+ let subject=prompt("Subject name:");if(!subject)return;
+ let time=prompt("Class time:");if(!time)return;
+ let room=prompt("Room / Lab:")||"Not specified";
+ data.timetable.push({day,subject,time,room});save();toast("Class added");
+}
+function renderTimetable(){
+ let days=["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+ let sorted=data.timetable.slice().sort((a,b)=>days.indexOf(a.day)-days.indexOf(b.day));
+ document.getElementById("timetableRows").innerHTML=sorted.map((x,i)=>`<tr><td>${esc(x.day)}</td><td><b>${esc(x.subject)}</b></td><td>${esc(x.time)}</td><td>${esc(x.room)}</td><td><button class="small" onclick="deleteTimetable(${data.timetable.indexOf(x)})">Delete</button></td></tr>`).join("")||'<tr><td colspan="5" class="empty">No classes added.</td></tr>';
+}
+function deleteTimetable(i){if(confirm("Delete this class?")){data.timetable.splice(i,1);save()}}
+function addAssignment(){
+ let title=aTitle.value.trim(),date=aDate.value,desc=aDesc.value.trim();
+ if(!title){toast("Enter assignment title");return}
+ data.assignments.push({id:Date.now(),title,date,desc,done:false});aTitle.value="";aDate.value="";aDesc.value="";save();toast("Assignment saved");
+}
+function renderAssignments(){
+ assignmentRows.innerHTML=data.assignments.slice().reverse().map(x=>`<tr><td><b>${esc(x.title)}</b></td><td>${esc(x.date||"—")}</td><td>${esc(x.desc)}</td><td><span class="pill ${x.done?"done":"pending"}">${x.done?"Completed":"Pending"}</span></td><td><div class="actions"><button class="small" onclick="toggleAssignment(${x.id})">${x.done?"Undo":"Complete"}</button><button class="small" onclick="deleteAssignment(${x.id})">Delete</button></div></td></tr>`).join("")||'<tr><td colspan="5" class="empty">No assignments added yet.</td></tr>';
+}
+function toggleAssignment(id){let x=data.assignments.find(a=>a.id===id);if(x)x.done=!x.done;save()}
+function deleteAssignment(id){if(confirm("Delete assignment?")){data.assignments=data.assignments.filter(x=>x.id!==id);save()}}
+function calculateAttendance(){
+ let total=Number(attTotal.value),present=Number(attPresent.value);
+ if(!attSubject.value.trim()||total<=0||present<0||present>total){attResult.innerHTML='<p style="color:#d94d59">Please enter valid subject and class numbers.</p>';return}
+ let pct=present/total*100,needed=Math.max(0,Math.ceil((.75*total-present)/.25));
+ attResult.innerHTML=`<div class="result">${pct.toFixed(2)}%</div><p>${esc(attSubject.value)} attendance: ${present} attended out of ${total} classes.</p><p>${pct>=75?"You are at or above 75% attendance.":"To reach 75%, you need to attend approximately "+needed+" consecutive upcoming classes, assuming no further absences."}</p>`;
+}
+function addNote(){
+ let title=nTitle.value.trim(),content=nContent.value.trim();if(!title||!content){toast("Enter note title and content");return}
+ data.notes.push({id:Date.now(),title,content,date:new Date().toLocaleDateString()});nTitle.value="";nContent.value="";save();toast("Note saved");
+}
+function renderNotes(){
+ notesList.innerHTML=data.notes.slice().reverse().map(x=>`<div class="panel"><h2>${esc(x.title)}</h2><p>${esc(x.content).replace(/\n/g,"<br>")}</p><small>${esc(x.date)}</small><br><button class="small no-print" onclick="deleteNote(${x.id})">Delete</button></div>`).join("")||'<div class="panel empty">No notes saved yet.</div>';
+}
+function deleteNote(id){if(confirm("Delete note?")){data.notes=data.notes.filter(x=>x.id!==id);save()}}
+function addEvent(){
+ let name=eName.value.trim(),date=eDate.value,details=eDetails.value.trim();if(!name){toast("Enter event name");return}
+ data.events.push({id:Date.now(),name,date,details});eName.value="";eDate.value="";eDetails.value="";save();toast("Event saved");
+}
+function renderEvents(){
+ eventsList.innerHTML=data.events.slice().sort((a,b)=>(a.date||"").localeCompare(b.date||"")).map(x=>`<div class="panel"><h2>${esc(x.name)}</h2><p><b>Date:</b> ${esc(x.date||"Not set")}</p><p>${esc(x.details)}</p><button class="small no-print" onclick="deleteEvent(${x.id})">Delete</button></div>`).join("")||'<div class="panel empty">No events added.</div>';
+}
+function deleteEvent(id){if(confirm("Delete event?")){data.events=data.events.filter(x=>x.id!==id);save()}}
+function addNotice(){
+ let title=noticeTitle.value.trim(),text=noticeText.value.trim();if(!title||!text){toast("Enter notice title and details");return}
+ data.notices.push({title,text,date:new Date().toLocaleDateString()});noticeTitle.value="";noticeText.value="";save();toast("Notice published");
+}
+function renderNotices(){
+ noticeList.innerHTML=data.notices.slice().reverse().map((x,i)=>`<div class="notice"><b>${esc(x.title)}</b><p>${esc(x.text)}</p><small>${esc(x.date)}</small><br><button class="small no-print" onclick="deleteNotice(${data.notices.length-1-i})">Delete</button></div>`).join("")||'<div class="empty">No notices available.</div>';
+}
+function deleteNotice(i){if(confirm("Delete notice?")){data.notices.splice(i,1);save()}}
+function downloadCSV(){
+ let rows=[["Assignment","Due Date","Description","Status"],...data.assignments.map(x=>[x.title,x.date,x.desc,x.done?"Completed":"Pending"])];
+ let csv="\ufeff"+rows.map(r=>r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\r\n");
+ let blob=new Blob([csv],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download="CampusConnect_Assignments.csv";a.click();URL.revokeObjectURL(url);toast("CSV downloaded");
+}
+function backupData(){
+ let blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download="CampusConnect_Backup.json";a.click();URL.revokeObjectURL(url);toast("Backup downloaded");
+}
+function restoreData(e){
+ let file=e.target.files[0];if(!file)return;
+ let reader=new FileReader();reader.onload=()=>{try{let d=JSON.parse(reader.result);if(!d.timetable||!d.assignments||!d.notes||!d.events||!d.notices)throw Error();data=d;save();toast("Backup imported")}catch{toast("Invalid backup file")}};
+ reader.readAsText(file);e.target.value="";
+}
+function resetData(){if(confirm("This will delete all CampusConnect data in this browser. Continue?")){localStorage.removeItem(KEY);location.reload()}}
+renderAll();
+</script>
+</body>
+</html>
